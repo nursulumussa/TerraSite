@@ -814,3 +814,53 @@ tbody tr:hover {
     font-size: 10px;
   }
 }
+
+/* Responsive and accessibility refinements, aligned with the design system. */
+:root {
+  --surface: #fff;
+  --background: #f2f5f4;
+  --text: #172b2b;
+  --focus: #77c5a7;
+  --radius-control: 7px;
+  --radius-panel: 12px;
+}
+html { min-width: 320px; }
+button, input, select { max-width: 100%; }
+input:focus-visible { outline: 3px solid var(--focus); }
+.sidebar { overflow-y: auto; }
+.heading, .heading > div, .toolbar, .chart, .compare-item { min-width: 0; }
+.layout, .three, .four, .pipeline { min-width: 0; }
+.content > *, .table-wrap { min-width: 0; max-width: 100%; }
+.table-wrap { overscroll-behavior-inline: contain; }
+.geo-map-toolbar select { min-width: 0; padding: 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--text); }
+.geo-zoom button { min-width: 38px; min-height: 38px; }
+.chart-group { overflow-wrap: anywhere; }
+@media (max-width: 850px) {
+  .sidebar { height: 100dvh; }
+  .menu { min-width: 44px; min-height: 44px; }
+  .sidebar nav a { min-height: 44px; }
+  .toolbar button, .toolbar select, .toolbar input, .tabs button, .geo-map-tabs button, .geo-map-toolbar select { min-height: 44px; }
+}
+@media (max-width: 560px) {
+  header { flex-wrap: wrap; gap: 10px; }
+  header .heading { flex: 1 1 100%; }
+  header .outline { margin-left: 56px; min-height: 40px; }
+  .layout, .three, .pipeline { grid-template-columns: minmax(0, 1fr); }
+  .four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .geo-map-toolbar { align-items: stretch; }
+  .geo-map-toolbar select { flex: 1 1 100%; }
+  .geo-map-stage, .geo-map-stage svg { min-height: 205px; }
+  .geo-map-stage iframe { height: 270px; }
+  .geo-map-stage .geo-label { display: none; }
+  .geo-map-detail { display: grid; }
+  .geo-zoom { top: 6px; right: 6px; }
+  .geo-zoom button { min-width: 44px; min-height: 44px; }
+  .chart { gap: 7px; }
+  .chart-bars { gap: 2px; }
+  .metric strong { overflow-wrap: anywhere; }
+  .notice { align-items: flex-start; }
+  .notice .dot { flex: none; margin-top: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+}

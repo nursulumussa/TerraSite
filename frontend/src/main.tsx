@@ -206,6 +206,12 @@ function App() {
     window.addEventListener("hashchange", handler);
     return () => window.removeEventListener("hashchange", handler);
   }, []);
+  useEffect(() => {
+    if (!mobile) return;
+    const close = (e: KeyboardEvent) => { if (e.key === "Escape") setMobile(false); };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [mobile]);
   const info = pages.find((p) => p[0] === page)!;
   const changeKind = (s: string) => setKind(s as Infrastructure);
   const ranked = sorted(kind);
@@ -226,13 +232,13 @@ function App() {
   return (
     <div className="shell">
       {mobile && <button className="nav-backdrop" aria-label="Close navigation" onClick={() => setMobile(false)} />}
-      <aside className={"sidebar " + (mobile ? "open" : "")}>
+      <aside id="site-navigation" className={"sidebar " + (mobile ? "open" : "")}>
         <div className="brand">
           <span className="brand-icon">▲</span>
           <b>TerraSite</b>
         </div>
         <div className="brand-sub">GIS PLANNING PLATFORM</div>
-        <nav>
+        <nav aria-label="Main navigation">
           {pages.map(([key, label, icon]) => (
             <a
               key={key}
@@ -259,7 +265,9 @@ function App() {
           <div className="heading">
             <button
               className="menu"
-              aria-label="Open navigation"
+              aria-label={mobile ? "Close navigation" : "Open navigation"}
+              aria-expanded={mobile}
+              aria-controls="site-navigation"
               onClick={() => setMobile(!mobile)}
             >
               ☰
@@ -1026,8 +1034,7 @@ function App() {
                     or permitting.
                   </li>
                   <li>
-                    Current maps and scores are synthetic; actual layers and
-                    boundaries are not connected.
+                    Regional boundaries are geographic reference data; district scores and analytical layers are demonstration data only.
                   </li>
                   <li>
                     Model validation and sensitivity analysis are pending real
