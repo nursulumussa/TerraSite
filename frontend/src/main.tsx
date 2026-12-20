@@ -12,6 +12,7 @@ import {
 } from "./data";
 import "./style.css";
 import { MapView } from "./KazakhstanMap";
+import { LanguageContext, useTranslation, readPreference, savePreference, type Language, type Theme } from "./i18n";
 
 const pages = [
   [
@@ -118,11 +119,12 @@ function Panel({
   children: React.ReactNode;
   className?: string;
 }) {
+  const {t}=useTranslation();
   return (
     <section className={"panel " + className}>
       <div className="panel-heading">
-        <h2>{title}</h2>
-        {subtitle && <p>{subtitle}</p>}
+        <h2>{t(title)}</h2>
+        {subtitle && <p>{t(subtitle)}</p>}
       </div>
       {children}
     </section>
@@ -137,6 +139,7 @@ function Tabs({
   value: string;
   onChange: (s: string) => void;
 }) {
+  const {t}=useTranslation();
   return (
     <div className="tabs">
       {items.map((item) => (
@@ -146,7 +149,7 @@ function Tabs({
           className={value === item ? "active" : ""}
           onClick={() => onChange(item)}
         >
-          {item}
+          {t(item)}
         </button>
       ))}
     </div>
@@ -173,15 +176,17 @@ function Metric({
   value: string | number;
   detail?: string;
 }) {
+  const {t}=useTranslation();
   return (
     <div className="metric">
-      <span>{label}</span>
-      <strong>{value}</strong>
-      {detail && <small>{detail}</small>}
+      <span>{t(label)}</span>
+      <strong>{typeof value === "string" ? t(value) : value}</strong>
+      {detail && <small>{t(detail)}</small>}
     </div>
   );
 }
-function App() {
+function App({setLanguage, theme, setTheme}: {setLanguage:(lang:Language)=>void; theme:Theme; setTheme:(theme:Theme)=>void}) {
+  const {lang, t} = useTranslation();
   const [page, setPage] = useState<Page>(getPage);
   const [kind, setKind] = useState<Infrastructure>("Solar PV");
   const [selected, setSelected] = useState<District>(districts[0]);
@@ -219,7 +224,7 @@ function App() {
     .filter(
       (d) =>
         (region === "All regions" || d.region === region) &&
-        `${d.name} ${d.region}`.toLowerCase().includes(search.toLowerCase()),
+        `${d.name} ${d.region} ${t(d.name)} ${t(d.region)}`.toLowerCase().includes(search.toLowerCase()),
     )
     .slice(0, Number(limit));
   const mapDistrict = (d: District) => {
@@ -231,14 +236,14 @@ function App() {
   );
   return (
     <div className="shell">
-      {mobile && <button className="nav-backdrop" aria-label="Close navigation" onClick={() => setMobile(false)} />}
+      {mobile && <button className="nav-backdrop" aria-label={t("Close navigation")} onClick={() => setMobile(false)} />}
       <aside id="site-navigation" className={"sidebar " + (mobile ? "open" : "")}>
         <div className="brand">
           <span className="brand-icon">▲</span>
           <b>TerraSite</b>
         </div>
-        <div className="brand-sub">GIS PLANNING PLATFORM</div>
-        <nav aria-label="Main navigation">
+        <div className="brand-sub">{t("GIS PLANNING PLATFORM")}</div>
+        <nav aria-label={t("Main navigation")}>
           {pages.map(([key, label, icon]) => (
             <a
               key={key}
@@ -248,15 +253,15 @@ function App() {
               aria-current={page === key ? "page" : undefined}
             >
               <span className="nav-icon">{icon}</span>
-              {label}
+              {t(label)}
             </a>
           ))}
         </nav>
         <div className="workspace">
           <div className="avatar">TS</div>
           <div>
-            <b>Research workspace</b>
-            <small>Kazakhstan</small>
+            <b>{t("Research workspace")}</b>
+            <small>{t("Kazakhstan")}</small>
           </div>
         </div>
       </aside>
@@ -265,7 +270,7 @@ function App() {
           <div className="heading">
             <button
               className="menu"
-              aria-label={mobile ? "Close navigation" : "Open navigation"}
+              aria-label={t(mobile ? "Close navigation" : "Open navigation")}
               aria-expanded={mobile}
               aria-controls="site-navigation"
               onClick={() => setMobile(!mobile)}
@@ -273,24 +278,26 @@ function App() {
               ☰
             </button>
             <div>
-              <h1>{info[3]}</h1>
-              <p>{info[4]}</p>
+              <h1>{t(info[3])}</h1>
+              <p>{t(info[4])}</p>
             </div>
           </div>
+          <div className="header-actions">
+            <div className="preferences">
+              <select aria-label={t("Language")} value={lang} onChange={e=>setLanguage(e.target.value as Language)}><option value="kk">ҚАЗ</option><option value="en">EN</option><option value="ru">РУС</option></select>
+              <button className="theme-toggle" type="button" aria-label={t(theme === "light" ? "Dark theme" : "Light theme")} title={t(theme === "light" ? "Dark theme" : "Light theme")} aria-pressed={theme === "dark"} onClick={()=>setTheme(theme === "light" ? "dark" : "light")}>{theme === "dark" ? "☀" : "☾"}</button>
+            </div>
           <button
             className="outline"
             onClick={() =>
               exportRanks(kind, page === "rankings" ? filtered : ranked)
             }
-          >
-            ↓ Export demo CSV
-          </button>
+          >{t("↓ Export demo CSV") + " "}</button>
+          </div>
         </header>
         <div className="content">
           <div className="notice">
-            <span className="dot" /> Demonstration dataset · scientific results
-            are not yet connected
-          </div>
+            <span className="dot" />{t("Demonstration dataset · scientific results are not yet connected") + " "}</div>
           {page === "dashboard" && (
             <>
               <div className="three">
@@ -305,43 +312,37 @@ function App() {
                   >
                     <span className="feature-icon">{["☀", "≋", "♧"][i]}</span>
                     <span>
-                      <b>{k}</b>
-                      <small>
-                        {
-                          [
+                      <b>{t(k)}</b>
+                      <small>{t([
                             "Solar resource & infrastructure",
                             "Wind resource & terrain",
                             "Water, climate & accessibility",
-                          ][i]
-                        }
-                      </small>
-                      <strong>Explore map →</strong>
+                          ][i])}</small>
+                      <strong>{t("Explore map →")}</strong>
                     </span>
                   </button>
                 ))}
               </div>
               <div className="layout">
                 <Panel
-                  title="National suitability atlas"
+                  title={t("National suitability atlas")}
                   subtitle="Administrative boundaries and geographic context"
                 >
                   <div className="inline-tabs">{kindTabs}</div>
                   <MapView kind={kind} onSelect={mapDistrict} />
                   
-                  <button className="text-link" onClick={() => navigate("map")}>
-                    Map explorer →
-                  </button>
+                  <button className="text-link" onClick={() => navigate("map")}>{t("Map explorer →") + " "}</button>
                 </Panel>
                 <Panel
-                  title="District ranking"
-                  subtitle={`Top districts · ${kind}`}
+                  title={t("District ranking")}
+                  subtitle={`${t("Top districts")} · ${t(kind)}`}
                 >
                   <div className="ranking-list">
                     {ranked.slice(0, 5).map((d, i) => (
                       <button onClick={() => mapDistrict(d)} key={d.id}>
                         <span>{String(i + 1).padStart(2, "0")}</span>
                         <div>
-                          <b>{d.name}</b>
+                          <b>{t(d.name)}</b>
                           <Bar value={d.scores[kind]} />
                         </div>
                         <strong>{d.scores[kind]}</strong>
@@ -351,9 +352,7 @@ function App() {
                   <button
                     className="text-link"
                     onClick={() => navigate("rankings")}
-                  >
-                    View full ranking →
-                  </button>
+                  >{t("View full ranking →") + " "}</button>
                 </Panel>
               </div>
               <div className="four">
@@ -376,20 +375,20 @@ function App() {
             <>
               <div className="toolbar">
                 <input
-                  placeholder="Search demo district"
-                  aria-label="Search demo district"
+                  placeholder={t("Search demo district")}
+                  aria-label={t("Search demo district")}
                   value={search}
                   onChange={(e) => {
                     setSearch(e.target.value);
                     const match = districts.find(
                       (d) =>
-                        d.name.toLowerCase() === e.target.value.toLowerCase(),
+                        [d.name, t(d.name)].some(name=>name.toLowerCase() === e.target.value.toLowerCase()),
                     );
                     if (match) setSelected(match);
                   }}
                 />
                 <select
-                  aria-label="Select demo district"
+                  aria-label={t("Select demo district")}
                   value={selected.id}
                   onChange={(e) =>
                     setSelected(districts[Number(e.target.value) - 1])
@@ -399,12 +398,12 @@ function App() {
                     .filter(
                       (d) =>
                         !search ||
-                        d.name.toLowerCase().includes(search.toLowerCase()) ||
+                        [d.name, t(d.name)].some(name=>name.toLowerCase().includes(search.toLowerCase())) ||
                         d.id === selected.id,
                     )
                     .map((d) => (
                       <option key={d.id} value={d.id}>
-                        {d.name}
+                        {t(d.name)}
                       </option>
                     ))}
                 </select>
@@ -412,7 +411,7 @@ function App() {
               </div>
               <div className="layout">
                 <Panel
-                  title="Suitability map"
+                  title={t("Suitability map")}
                   subtitle="Explore real administrative regions. Model results are pending."
                 >
                   <div className="map-tools">
@@ -421,32 +420,28 @@ function App() {
                         type="checkbox"
                         checked={suitability}
                         onChange={(e) => setSuitability(e.target.checked)}
-                      />{" "}
-                      Suitability
-                    </label>
+                      />{" "}{t("Suitability") + " "}</label>
                     <label>
                       <input
                         type="checkbox"
                         checked={boundaries}
                         onChange={(e) => setBoundaries(e.target.checked)}
-                      />{" "}
-                      Regional boundaries
-                    </label>
+                      />{" "}{t("Regional boundaries") + " "}</label>
                     <div>
                       <button
-                        aria-label="Zoom out"
+                        aria-label={t("Zoom out")}
                         onClick={() => setZoom((z) => Math.max(0.8, z - 0.2))}
                       >
                         −
                       </button>
                       <button
-                        aria-label="Reset zoom"
+                        aria-label={t("Reset zoom")}
                         onClick={() => setZoom(1)}
                       >
                         1×
                       </button>
                       <button
-                        aria-label="Zoom in"
+                        aria-label={t("Zoom in")}
                         onClick={() => setZoom((z) => Math.min(2, z + 0.2))}
                       >
                         +
@@ -464,19 +459,19 @@ function App() {
                   
                 </Panel>
                 <Panel
-                  title="Demo district (not a mapped region)"
-                  subtitle={`${selected.region} · ${kind}`}
+                  title={t("Demo district (not a mapped region)")}
+                  subtitle={`${t(selected.region)} · ${t(kind)}`}
                 >
-                  <h3>{selected.name}</h3>
+                  <h3>{t(selected.name)}</h3>
                   <div className="score">
-                    <small>Suitability score</small>
+                    <small>{t("Suitability score")}</small>
                     <strong>
                       {selected.scores[kind]}
                       <small> / 100</small>
                     </strong>
-                    <b>{scoreClass(selected.scores[kind])}</b>
+                    <b>{t(scoreClass(selected.scores[kind]))}</b>
                   </div>
-                  <h3>Key criteria</h3>
+                  <h3>{t("Key criteria")}</h3>
                   {[
                     "Resource availability",
                     "Terrain slope",
@@ -484,18 +479,16 @@ function App() {
                     "Road proximity",
                   ].map((s, i) => (
                     <div className="criterion" key={s}>
-                      <span>{s}</span>
+                      <span>{t(s)}</span>
                       <b>{Math.max(0, selected.scores[kind] - i * 7)}</b>
                       <Bar value={Math.max(0, selected.scores[kind] - i * 7)} />
                     </div>
                   ))}
-                  <p className="muted">No actual GIS assessment yet.</p>
+                  <p className="muted">{t("No actual GIS assessment yet.")}</p>
                   <button
                     className="primary full"
                     onClick={() => navigate("rankings")}
-                  >
-                    View district ranking →
-                  </button>
+                  >{t("View district ranking →") + " "}</button>
                 </Panel>
               </div>
             </>
@@ -507,26 +500,26 @@ function App() {
                 <select
                   value={region}
                   onChange={(e) => setRegion(e.target.value)}
-                  aria-label="Region"
+                  aria-label={t("Region")}
                 >
                   {[
                     "All regions",
                     ...new Set(districts.map((d) => d.region)),
                   ].map((r) => (
-                    <option key={r}>{r}</option>
+                    <option key={r} value={r}>{t(r)}</option>
                   ))}
                 </select>
                 <select
                   value={limit}
                   onChange={(e) => setLimit(e.target.value)}
-                  aria-label="Number of results"
+                  aria-label={t("Number of results")}
                 >
-                  <option value="10">Top 10</option>
-                  <option value="17">All 17</option>
+                  <option value="10">{t("Top 10")}</option>
+                  <option value="17">{t("All 17")}</option>
                 </select>
                 <input
-                  placeholder="Search demo district"
-                  aria-label="Search rankings"
+                  placeholder={t("Search demo district")}
+                  aria-label={t("Search rankings")}
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                 />
@@ -544,7 +537,7 @@ function App() {
                 />
               </div>
               <Panel
-                title="Ranked districts"
+                title={t("Ranked districts")}
                 subtitle="Synthetic data for UI review only"
               >
                 <div className="table-wrap">
@@ -559,7 +552,7 @@ function App() {
                           "Class",
                           "Details",
                         ].map((c) => (
-                          <th key={c}>{c}</th>
+                          <th key={c}>{t(c)}</th>
                         ))}
                       </tr>
                     </thead>
@@ -568,33 +561,31 @@ function App() {
                         <tr key={d.id}>
                           <td>{ranked.indexOf(d) + 1}</td>
                           <td>
-                            <b>{d.name}</b>
+                            <b>{t(d.name)}</b>
                           </td>
-                          <td>{d.region}</td>
+                          <td>{t(d.region)}</td>
                           <td>
                             <div className="table-score">
                               <Bar value={d.scores[kind]} />
                               <b>{d.scores[kind]}</b>
                             </div>
                           </td>
-                          <td>{scoreClass(d.scores[kind])}</td>
+                          <td>{t(scoreClass(d.scores[kind]))}</td>
                           <td>
                             <button
                               className="text-link"
                               onClick={() => mapDistrict(d)}
-                            >
-                              View map →
-                            </button>
+                            >{t("View map →") + " "}</button>
                           </td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                   {!filtered.length && (
-                    <p className="empty">No districts match your filters.</p>
+                    <p className="empty">{t("No districts match your filters.")}</p>
                   )}
                 </div>
-                <p className="muted">Showing {filtered.length} demo entries</p>
+                <p className="muted">{t("Showing") + " "}{filtered.length}{" "}{t("demo entries")}</p>
               </Panel>
             </>
           )}
@@ -604,7 +595,7 @@ function App() {
                 {compare.map((id, i) => (
                   <select
                     key={i}
-                    aria-label={`Comparison district ${i + 1}`}
+                    aria-label={`${t("Comparison district")} ${i + 1}`}
                     value={id}
                     onChange={(e) =>
                       setCompare((a) =>
@@ -618,7 +609,7 @@ function App() {
                         value={j}
                         disabled={compare.includes(j) && j !== id}
                       >
-                        {d.name}
+                        {t(d.name)}
                       </option>
                     ))}
                   </select>
@@ -626,7 +617,7 @@ function App() {
               </div>
               <div className="layout">
                 <Panel
-                  title="Suitability by infrastructure"
+                  title={t("Suitability by infrastructure")}
                   subtitle="Illustrative normalized scores · 0–100"
                 >
                   <div className="chart">
@@ -647,13 +638,13 @@ function App() {
                             </div>
                           ))}
                         </div>
-                        <span>{k}</span>
+                        <span>{t(k)}</span>
                       </div>
                     ))}
                   </div>
                 </Panel>
                 <Panel
-                  title="Comparison details"
+                  title={t("Comparison details")}
                   subtitle="Selected demo districts"
                 >
                   {compare.map((id, i) => (
@@ -664,28 +655,28 @@ function App() {
                         }}
                       />
                       <div>
-                        <b>{districts[id].name}</b>
-                        <p>{districts[id].region}</p>
+                        <b>{t(districts[id].name)}</b>
+                        <p>{t(districts[id].region)}</p>
                       </div>
                     </div>
                   ))}
                 </Panel>
               </div>
-              <Panel title="Score comparison">
+              <Panel title={t("Score comparison")}>
                 <div className="table-wrap">
                   <table>
                     <thead>
                       <tr>
-                        <th>Infrastructure</th>
+                        <th>{t("Infrastructure")}</th>
                         {compare.map((id) => (
-                          <th key={id}>{districts[id].name}</th>
+                          <th key={id}>{t(districts[id].name)}</th>
                         ))}
                       </tr>
                     </thead>
                     <tbody>
                       {infrastructure.map((k) => (
                         <tr key={k}>
-                          <td>{k}</td>
+                          <td>{t(k)}</td>
                           {compare.map((id) => (
                             <td key={id}>
                               <div className="table-score">
@@ -710,18 +701,18 @@ function App() {
                   value={overlapKind}
                   onChange={(s) => setOverlapKind(s as Infrastructure)}
                 />
-                <span className="muted">Greenhouses + {overlapKind}</span>
+                <span className="muted">{t("Greenhouses")} + {t(overlapKind)}</span>
               </div>
               <div className="layout">
                 <Panel
-                  title="Co-location hotspots"
+                  title={t("Co-location hotspots")}
                   subtitle="Geographic reference · not a spatial assessment"
                 >
-                  <MapView kind={overlapKind} overlap onSelect={mapDistrict} />
+                  <MapView kind={(overlapKind)} overlap onSelect={mapDistrict} />
                   
                 </Panel>
                 <Panel
-                  title="Overlap analysis"
+                  title={t("Overlap analysis")}
                   subtitle="Demo districts with both scores ≥ 70"
                 >
                   {districts
@@ -732,7 +723,7 @@ function App() {
                     )
                     .map((d) => (
                       <div className="criterion" key={d.id}>
-                        <span>{d.name}</span>
+                        <span>{t(d.name)}</span>
                         <b>
                           {Math.min(
                             d.scores[overlapKind],
@@ -748,7 +739,7 @@ function App() {
                       </div>
                     ))}
                   <div className="score">
-                    <small>Demo overlap count</small>
+                    <small>{t("Demo overlap count")}</small>
                     <strong>
                       {
                         districts.filter(
@@ -765,9 +756,7 @@ function App() {
                       setKind(overlapKind);
                       navigate("map");
                     }}
-                  >
-                    View districts on map →
-                  </button>
+                  >{t("View districts on map →") + " "}</button>
                 </Panel>
               </div>
             </>
@@ -776,7 +765,7 @@ function App() {
             <>
               <div className="toolbar">
                 {kindTabs}
-                <span className="muted">Awaiting research results</span>
+                <span className="muted">{t("Awaiting research results")}</span>
               </div>
               <div className="three">
                 <Metric
@@ -793,20 +782,20 @@ function App() {
               </div>
               <div className="layout">
                 <Panel
-                  title="Facility overlay"
+                  title={t("Facility overlay")}
                   subtitle="Geographic reference; verified facilities are not connected"
                 >
                   <MapView kind={kind} markers />
                   
                 </Panel>
                 <Panel
-                  title="ROC curve"
+                  title={t("ROC curve")}
                   subtitle="Placeholder — no model results"
                 >
                   <div className="roc">
                     <svg
                       viewBox="0 0 300 270"
-                      aria-label="Empty ROC axes and random baseline"
+                      aria-label={t("Empty ROC axes and random baseline")}
                       role="img"
                     >
                       <path d="M35 15 V235 H285" fill="none" stroke="#798f8a" />
@@ -816,9 +805,7 @@ function App() {
                         fill="none"
                         strokeDasharray="5 5"
                       />
-                      <text x="135" y="258">
-                        False positive rate
-                      </text>
+                      <text x="135" y="258">{t("False positive rate") + " "}</text>
                       <text x="4" y="12">
                         TPR
                       </text>
@@ -830,9 +817,7 @@ function App() {
                       </text>
                     </svg>
                   </div>
-                  <p className="muted">
-                    No AUROC reported until validation is complete.
-                  </p>
+                  <p className="muted">{t("No AUROC reported until validation is complete.") + " "}</p>
                 </Panel>
               </div>
             </>
@@ -841,7 +826,7 @@ function App() {
             <>
               <div className="toolbar">
                 {kindTabs}
-                <span className="muted">Synthetic scenario</span>
+                <span className="muted">{t("Synthetic scenario")}</span>
               </div>
               <div className="three">
                 <Metric
@@ -862,7 +847,7 @@ function App() {
               </div>
               <div className="layout">
                 <Panel
-                  title="Scenario preview"
+                  title={t("Scenario preview")}
                   subtitle="Illustration of user-selected weight distribution"
                 >
                   {scenario ? (
@@ -870,15 +855,13 @@ function App() {
                       {weights.map((w, i) => (
                         <div key={i} className="criterion">
                           <span>
-                            {
-                              [
+                            {t([
                                 "Resource",
                                 "Slope",
                                 "Grid distance",
                                 "Road access",
                                 "Other criteria",
-                              ][i]
-                            }
+                              ][i])}
                           </span>
                           <b>
                             {Math.round(
@@ -903,34 +886,26 @@ function App() {
                           />
                         </div>
                       ))}
-                      <p className="muted">
-                        Normalized input weights only; ranking recalculation
-                        requires the model.
-                      </p>
+                      <p className="muted">{t("Normalized input weights only; ranking recalculation requires the model.") + " "}</p>
                     </div>
                   ) : (
-                    <p className="empty">
-                      Adjust the criteria weights, then preview the normalized
-                      values.
-                    </p>
+                    <p className="empty">{t("Adjust the criteria weights, then preview the normalized values.") + " "}</p>
                   )}
                 </Panel>
                 <Panel
-                  title="Weight perturbation"
+                  title={t("Weight perturbation")}
                   subtitle="Adjust demonstration inputs"
                 >
                   {weights.map((w, i) => (
                     <label className="slider" key={i}>
                       <span>
-                        {
-                          [
+                        {t([
                             "Resource availability",
                             "Slope",
                             "Distance to grid",
                             "Road accessibility",
                             "Other criteria",
-                          ][i]
-                        }{" "}
+                          ][i])}{" "}
                         <b>{w}%</b>
                       </span>
                       <input
@@ -953,18 +928,14 @@ function App() {
                     className="primary full"
                     disabled={weights.every((w) => !w)}
                     onClick={() => setScenario(true)}
-                  >
-                    Preview normalized weights
-                  </button>
+                  >{t("Preview normalized weights") + " "}</button>
                   <button
                     className="text-link"
                     onClick={() => {
                       setWeights([30, 20, 18, 12, 20]);
                       setScenario(false);
                     }}
-                  >
-                    Reset weights
-                  </button>
+                  >{t("Reset weights") + " "}</button>
                 </Panel>
               </div>
             </>
@@ -972,7 +943,7 @@ function App() {
           {page === "methodology" && (
             <>
               <Panel
-                title="Analysis pipeline"
+                title={t("Analysis pipeline")}
                 subtitle="From source data to decision-support outputs"
               >
                 <div className="pipeline">
@@ -984,62 +955,52 @@ function App() {
                     "Validation",
                   ].map((s, i) => (
                     <div key={s}>
-                      <b>{s}</b>
+                      <b>{t(s)}</b>
                       <small>
-                        {
-                          [
+                        {t([
                             "Raster & vector layers",
                             "Aligned grid",
                             "AHP & constraints",
                             "Zonal aggregation",
                             "Facilities & sensitivity",
-                          ][i]
-                        }
+                          ][i])}
                       </small>
                     </div>
                   ))}
                 </div>
               </Panel>
               <Panel
-                title="Proposed open data sources"
+                title={t("Proposed open data sources")}
                 subtitle="Dataset availability and licensing to be confirmed by the research team"
               >
                 <div className="table-wrap">
                   <table>
                     <thead>
                       <tr>
-                        <th>Source</th>
-                        <th>Layer / variable</th>
-                        <th>Use</th>
+                        <th>{t("Source")}</th>
+                        <th>{t("Layer / variable")}</th>
+                        <th>{t("Use")}</th>
                       </tr>
                     </thead>
                     <tbody>
                       {sources.map(([a, b, c]) => (
                         <tr key={a}>
                           <td>
-                            <b>{a}</b>
+                            <b>{t(a)}</b>
                           </td>
-                          <td>{b}</td>
-                          <td>{c}</td>
+                          <td>{t(b)}</td>
+                          <td>{t(c)}</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
               </Panel>
-              <Panel title="Known limitations">
+              <Panel title={t("Known limitations")}>
                 <ul className="limitations">
-                  <li>
-                    Screening tool, not a substitute for engineering feasibility
-                    or permitting.
-                  </li>
-                  <li>
-                    Regional boundaries are geographic reference data; district scores and analytical layers are demonstration data only.
-                  </li>
-                  <li>
-                    Model validation and sensitivity analysis are pending real
-                    research results.
-                  </li>
+                  <li>{t("Screening tool, not a substitute for engineering feasibility or permitting.") + " "}</li>
+                  <li>{t("Regional boundaries are geographic reference data; district scores and analytical layers are demonstration data only.") + " "}</li>
+                  <li>{t("Model validation and sensitivity analysis are pending real research results.") + " "}</li>
                 </ul>
               </Panel>
             </>
@@ -1049,8 +1010,15 @@ function App() {
     </div>
   );
 }
+function Root() {
+  const [language,setLanguage]=useState<Language>(() => readPreference("terrasite-language",["en","ru","kk"],"en"));
+  const [theme,setTheme]=useState<Theme>(() => readPreference("terrasite-theme",["light","dark"],"light"));
+  useEffect(()=>{ document.documentElement.lang=language; savePreference("terrasite-language",language); },[language]);
+  useEffect(()=>{ document.documentElement.dataset.theme=theme; savePreference("terrasite-theme",theme); },[theme]);
+  return <LanguageContext.Provider value={language}><App setLanguage={setLanguage} theme={theme} setTheme={setTheme}/></LanguageContext.Provider>;
+}
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <App />
+    <Root />
   </React.StrictMode>,
 );
