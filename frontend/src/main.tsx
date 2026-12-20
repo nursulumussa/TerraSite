@@ -11,6 +11,7 @@ import {
   type District,
 } from "./data";
 import "./style.css";
+import { MapView } from "./KazakhstanMap";
 
 const pages = [
   [
@@ -180,126 +181,6 @@ function Metric({
     </div>
   );
 }
-const polygons = [
-  "40,125 106,79 161,95 184,148 133,184 54,171",
-  "106,79 147,35 204,51 222,103 161,95",
-  "161,95 222,103 246,155 184,148",
-  "147,35 204,16 266,36 266,90 222,103 204,51",
-  "266,36 330,21 371,58 349,115 266,90",
-  "222,103 266,90 349,115 314,171 246,155",
-  "184,148 246,155 258,221 193,243 133,184",
-  "54,171 133,184 193,243 152,287 87,263 102,215",
-  "193,243 258,221 314,259 279,302 218,279 152,287",
-  "246,155 314,171 350,226 314,259 258,221",
-  "371,58 432,41 483,78 466,141 413,143 349,115",
-  "349,115 413,143 396,213 350,226 314,171",
-  "350,226 396,213 443,255 401,302 343,278 314,259",
-  "483,78 543,99 567,151 514,181 466,141",
-  "413,143 466,141 514,181 493,243 443,255 396,213",
-  "567,151 614,170 644,219 599,258 543,240 514,181",
-  "493,243 543,240 599,258 554,291 499,275 443,255",
-];
-function MapView({
-  kind,
-  selected,
-  onSelect,
-  zoom = 1,
-  boundaries = true,
-  showSuitability = true,
-  overlap = false,
-  markers = false,
-}: {
-  kind: Infrastructure;
-  selected?: number;
-  onSelect?: (d: District) => void;
-  zoom?: number;
-  boundaries?: boolean;
-  showSuitability?: boolean;
-  overlap?: boolean;
-  markers?: boolean;
-}) {
-  return (
-    <div className="map-visual">
-      <span className="map-tag">
-        Illustrative map · not geographic boundaries
-      </span>
-      <svg
-        viewBox="0 0 680 330"
-        aria-label="Schematic demo district map"
-        role="img"
-      >
-        <g transform={`translate(340 165) scale(${zoom}) translate(-340 -165)`}>
-          {polygons.map((pts, i) => {
-            const d = districts[i];
-            const score = d.scores[kind];
-            return (
-              <polygon
-                key={i}
-                points={pts}
-                fill={
-                  showSuitability
-                    ? scoreColor(
-                        overlap ? Math.min(score, d.scores.Greenhouses) : score,
-                      )
-                    : "#cfddda"
-                }
-                stroke={
-                  selected === d.id
-                    ? "#102f31"
-                    : boundaries
-                      ? "#f8fbfa"
-                      : "none"
-                }
-                strokeWidth={selected === d.id ? 4 : 1.5}
-                tabIndex={onSelect ? 0 : undefined}
-                role={onSelect ? "button" : undefined}
-                aria-label={`${d.name}: ${score}`}
-                className={onSelect ? "map-region" : ""}
-                onClick={() => onSelect?.(d)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") onSelect?.(d);
-                }}
-              >
-                <title>
-                  {d.name} · {score}/100 (demo)
-                </title>
-              </polygon>
-            );
-          })}
-          {markers &&
-            [
-              [161, 130],
-              [310, 200],
-              [478, 153],
-              [398, 263],
-            ].map(([x, y]) => (
-              <circle
-                key={x}
-                cx={x}
-                cy={y}
-                r="7"
-                fill="#123339"
-                stroke="white"
-                strokeWidth="3"
-              />
-            ))}
-        </g>
-      </svg>
-    </div>
-  );
-}
-function Legend() {
-  return (
-    <div className="legend">
-      {["Very low", "Low", "Moderate", "High", "Very high"].map((s, i) => (
-        <span key={s}>
-          <i style={{ background: palette[i] }} />
-          {s}
-        </span>
-      ))}
-    </div>
-  );
-}
 function App() {
   const [page, setPage] = useState<Page>(getPage);
   const [kind, setKind] = useState<Infrastructure>("Solar PV");
@@ -434,11 +315,11 @@ function App() {
               <div className="layout">
                 <Panel
                   title="National suitability atlas"
-                  subtitle="Select infrastructure type to explore the demo map"
+                  subtitle="Administrative boundaries and geographic context"
                 >
                   <div className="inline-tabs">{kindTabs}</div>
                   <MapView kind={kind} onSelect={mapDistrict} />
-                  <Legend />
+                  
                   <button className="text-link" onClick={() => navigate("map")}>
                     Map explorer →
                   </button>
@@ -487,8 +368,8 @@ function App() {
             <>
               <div className="toolbar">
                 <input
-                  placeholder="Search district"
-                  aria-label="Search district"
+                  placeholder="Search demo district"
+                  aria-label="Search demo district"
                   value={search}
                   onChange={(e) => {
                     setSearch(e.target.value);
@@ -500,7 +381,7 @@ function App() {
                   }}
                 />
                 <select
-                  aria-label="Select district"
+                  aria-label="Select demo district"
                   value={selected.id}
                   onChange={(e) =>
                     setSelected(districts[Number(e.target.value) - 1])
@@ -524,7 +405,7 @@ function App() {
               <div className="layout">
                 <Panel
                   title="Suitability map"
-                  subtitle="Select a district to inspect its synthetic score"
+                  subtitle="Explore real administrative regions. Model results are pending."
                 >
                   <div className="map-tools">
                     <label>
@@ -541,7 +422,7 @@ function App() {
                         checked={boundaries}
                         onChange={(e) => setBoundaries(e.target.checked)}
                       />{" "}
-                      District boundaries
+                      Regional boundaries
                     </label>
                     <div>
                       <button
@@ -572,10 +453,10 @@ function App() {
                     boundaries={boundaries}
                     showSuitability={suitability}
                   />
-                  <Legend />
+                  
                 </Panel>
                 <Panel
-                  title="Selected area"
+                  title="Demo district (not a mapped region)"
                   subtitle={`${selected.region} · ${kind}`}
                 >
                   <h3>{selected.name}</h3>
@@ -636,7 +517,7 @@ function App() {
                   <option value="17">All 17</option>
                 </select>
                 <input
-                  placeholder="Search district"
+                  placeholder="Search demo district"
                   aria-label="Search rankings"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
@@ -826,10 +707,10 @@ function App() {
               <div className="layout">
                 <Panel
                   title="Co-location hotspots"
-                  subtitle="Schematic overlap · not a spatial assessment"
+                  subtitle="Geographic reference · not a spatial assessment"
                 >
                   <MapView kind={overlapKind} overlap onSelect={mapDistrict} />
-                  <Legend />
+                  
                 </Panel>
                 <Panel
                   title="Overlap analysis"
@@ -905,10 +786,10 @@ function App() {
               <div className="layout">
                 <Panel
                   title="Facility overlay"
-                  subtitle="Example markers only; no real reference facilities"
+                  subtitle="Geographic reference; verified facilities are not connected"
                 >
                   <MapView kind={kind} markers />
-                  <Legend />
+                  
                 </Panel>
                 <Panel
                   title="ROC curve"
